@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dino Chrome Clone JS Class</title>
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #f7f7f7;
+        font-family: "Courier New", Courier, monospace;
+      }
+
+      #game-container {
+        width: 600px;
+        height: 200px;
+        border-bottom: 3px solid #535353;
+        position: relative;
+        overflow: hidden;
+        background-color: #ffffff;
+      }
+
+      #dino {
+        width: 40px;
+        height: 40px;
+        background-color: #535353; /* Kotak abu-abu sebagai Dino */
+        position: absolute;
+        bottom: 0;
+        left: 50px;
+        border-radius: 4px;
+      }
+
+      .cactus {
+        width: 20px;
+        height: 40px;
+        background-color: #8a8a8a; /* Kotak Kaktus */
+        position: absolute;
+        bottom: 0;
+        border-radius: 2px;
+      }
+
+      #score-board {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 20px;
+        color: #535353;
+        font-weight: bold;
+      }
+
+      #game-over-screen {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: #535353;
+      }
+
+      #game-over-screen h1 {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container">
+      <div id="dino"></div>
+      <div id="score-board">00000</div>
+      <div id="game-over-screen">
+        <h1>G A M E O V E R</h1>
+        <p>Tekan Spasi / Klik untuk Main Lagi</p>
+      </div>
+    </div>
+
+    <script>
+      // ==========================================
+      // 1. CLASS DINO (Karakter Utama)
+      // ==========================================
+      class Dino {
+        constructor(element) {
+          this.element = element;
+          this.y = 0; // Posisi vertikal dari tanah
+          this.vy = 0; // Kecepatan gravitasi meloncat
+          this.gravity = 0.6; // Daya tarik bumi
+          this.jumpForce = 12; // Kekuatan lompatan
+          this.isJumping = false;
+        }
+
+        jump() {
+          if (!this.isJumping) {
+            this.vy = this.jumpForce;
+            this.isJumping = true;
+          }
+        }
+
+        update() {
+          if (this.isJumping) {
+            this.y += this.vy; // Naikkan dino
+            this.vy -= this.gravity; // Tarik dino ke bawah oleh gravitasi
+
+            // Jika Dino menyentuh tanah kembali
+            if (this.y <= 0) {
+              this.y = 0;
+              this.vy = 0;
+              this.isJumping = false;
+            }
+          }
+          // Update posisi visual menggunakan CSS
+          this.element.style.bottom = `${this.y}px`;
+        }
+
+        getBounds() {
+          return this.element.getBoundingClientRect();
+        }
+      }
+
+      // ==========================================
+      // 2. CLASS CACTUS (Rintangan)
+      // ==========================================
+      class Cactus {
+        constructor(container, speed) {
+          this.container = container;
+          this.speed = speed;
+          this.x = 600; // Mulai dari ujung kanan luar layar container
+
+          // Membuat elemen HTML kaktus secara dinamis
+          this.element = document.createElement("div");
+          this.element.className = "cactus";
+          this.container.appendChild(this.element);
+
+          // Variasi tinggi kaktus biar tidak membosankan
+          this.height = Math.floor(Math.random() * 20) + 30; // 30px - 50px
+          this.element.style.height = `${this.height}px`;
+          this.element.style.left = `${this.x}px`;
+        }
+
+        update() {
+          this.x -= this.speed; // Bergerak ke kiri
+          this.element.style.left = `${this.x}px`;
+        }
+
+        isOffScreen() {
+          return this.x < -20; // Keluar dari batas kiri layar
+        }
+
+        destroy() {
+          this.element.remove();
+        }
+
+        getBounds() {
+          return this.element.getBoundingClientRect();
+        }
+      }
+
+      // ==========================================
+      // 3. CLASS GAME ENGINE (Pengatur Permainan)
+      // ==========================================
+      class Game {
+        constructor() {
+          this.container = document.getElementById("game-container");
+          this.dinoElement = document.getElementById("dino");
+          this.scoreBoard = document.getElementById("score-board");
+          this.gameOverScreen = document.getElementById("game-over-screen");
+
+          this.dino = new Dino(this.dinoElement);
+          this.cacti = [];
+          this.score = 0;
+          this.gameSpeed = 6;
+          this.spawnTimer = 0;
+          this.isGameOver = false;
+
+          this.initInput();
+          this.loop();
+        }
+
+        initInput() {
+          // Kontrol menggunakan tombol Spasi
+          window.addEventListener("keydown", (e) => {
+            if (e.code === "Space") this.handleAction();
+          });
+          // Kontrol menggunakan klik/sentuh layar (untuk HP)
+          this.container.addEventListener("click", () => this.handleAction());
+        }
+
+        handleAction() {
+          if (this.isGameOver) {
+            this.restart();
+          } else {
+            this.dino.jump();
+          }
+        }
+
+        loop() {
+          if (this.isGameOver) return;
+
+          // Update objek Dino
+          this.dino.update();
+
+          // Mengatur kemunculan Kaktus secara acak berkala
+          this.spawnTimer++;
+          if (this.spawnTimer > Math.random() * 60 + 70) {
+            this.cacti.push(new Cactus(this.container, this.gameSpeed));
+            this.spawnTimer = 0;
+          }
+
+          // Update semua kaktus yang ada di layar
+          for (let i = this.cacti.length - 1; i >= 0; i--) {
+            this.cacti[i].update();
+
+            // Deteksi Tabrakan (Collision Detection)
+            if (
+              this.checkCollision(
+                this.dino.getBounds(),
+                this.cacti[i].getBounds(),
+              )
+            ) {
+              this.endGame();
+              return;
+            }
+
+            // Hapus kaktus yang sudah lewat layar agar tidak membebani memori
+            if (this.cacti[i].isOffScreen()) {
+              this.cacti[i].destroy();
+              this.cacti.splice(i, 1);
+            }
+          }
+
+          // Hitung skor berjalan
+          this.score++;
+          this.scoreBoard.innerText = String(
+            Math.floor(this.score / 5),
+          ).padStart(5, "0");
+
+          // Tingkatkan kecepatan game perlahan seiring tingginya skor
+          if (this.score % 500 === 0) {
+            this.gameSpeed += 0.5;
+          }
+
+          // Panggil fungsi loop kembali di frame berikutnya (±60 FPS)
+          requestAnimationFrame(() => this.loop());
+        }
+
+        checkCollision(rect1, rect2) {
+          // Toleransi hitbox sedikit diperkecil agar terasa lebih adil bagi pemain
+          return !(
+            rect1.right - 8 < rect2.left ||
+            rect1.left + 8 > rect2.right ||
+            rect1.bottom < rect2.top ||
+            rect1.top + 4 > rect2.bottom
+          );
+        }
+
+        endGame() {
+          this.isGameOver = true;
+          this.gameOverScreen.style.display = "block";
+        }
+
+        restart() {
+          // Hapus semua kaktus sisa dari layar
+          this.cacti.forEach((c) => c.destroy());
+          this.cacti = [];
+
+          // Reset variabel ke awal
+          this.score = 0;
+          this.gameSpeed = 6;
+          this.spawnTimer = 0;
+          this.isGameOver = false;
+          this.gameOverScreen.style.display = "none";
+
+          // Kembalikan posisi awal Dino
+          this.dino.y = 0;
+          this.dino.vy = 0;
+          this.dino.isJumping = false;
+
+          // Mulai ulang loop game
+          this.loop();
+        }
+      }
+
+      // Jalankan Game pertama kali saat file dibuka
+      new Game();
+    </script>
+  </body>
+</html>

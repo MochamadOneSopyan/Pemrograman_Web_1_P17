@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <script>
+      // Class Induk
+      class Kendaraan {
+        constructor(tipe) {
+          this.tipe = tipe;
+        }
+
+        suaraMesin() {
+          return "Vroom vroom!";
+        }
+      }
+
+      // Class Anak (Mewarisi Kendaraan)
+      class Motor extends Kendaraan {
+        constructor(tipe, merek) {
+          super(tipe); // Memanggil constructor dari class Kendaraan
+          this.merek = merek;
+        }
+
+        detail() {
+          return `Ini adalah motor ${this.merek} dengan tipe ${this.tipe}.`;
+        }
+      }
+
+      // Cara menggunakan:
+      const motorSaya = new Motor("Sport", "Yamaha");
+
+      console.log(motorSaya.detail()); // Output: Ini adalah motor Yamaha dengan tipe Sport.
+      console.log(motorSaya.suaraMesin()); // Output: Vroom vroom! (Metode dari induk)
+    </script>
+  </body>
+</html>

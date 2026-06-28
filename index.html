@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div id="grid"></div>
+    <style>
+      #grid {
+        display: flex;
+        flex-wrap: wrap;
+        width: 300px;
+        height: 300px;
+      }
+      .candy {
+        width: 60px;
+        height: 60px;
+        border: 1px solid #ccc;
+        cursor: pointer;
+      }
+    </style>
+
+    <script>
+      class Candy {
+        constructor(color) {
+          this.color = color;
+          this.element = document.createElement("div");
+          this.element.className = "candy";
+          this.element.style.backgroundColor = color;
+        }
+      }
+
+      class CandyCrush {
+        constructor(size) {
+          this.size = size;
+          this.gridElement = document.getElementById("grid");
+          this.board = [];
+          this.colors = ["red", "blue", "green", "yellow"];
+          this.initBoard();
+        }
+
+        initBoard() {
+          for (let i = 0; i < this.size * this.size; i++) {
+            const randomColor =
+              this.colors[Math.floor(Math.random() * this.colors.length)];
+            const candy = new Candy(randomColor);
+            this.board.push(candy);
+            this.gridElement.appendChild(candy.element);
+
+            // Event listener untuk menukar permen
+            candy.element.addEventListener("click", () => this.swap(i));
+          }
+        }
+
+        swap(index) {
+          console.log("Memilih permen di index:", index);
+          // Tambahkan logika pertukaran (swap) di sini
+        }
+      }
+
+      new CandyCrush(5);
+    </script>
+  </body>
+</html>

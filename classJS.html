@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <script>
+      class Mobil {
+        // Konstruktor untuk inisialisasi properti objek
+        constructor(merk, tahun) {
+          this.merk = merk;
+          this.tahun = tahun;
+        }
+
+        // Metode (perilaku objek)
+        info() {
+          return `Mobil ini adalah ${this.merk} keluaran tahun ${this.tahun}.`;
+        }
+      }
+
+      // Cara menggunakan class:
+      const mobilSaya = new Mobil("Toyota", 2022);
+      console.log(mobilSaya.info());
+      // Output: Mobil ini adalah Toyota keluaran tahun 2022.
+    </script>
+  </body>
+</html>
